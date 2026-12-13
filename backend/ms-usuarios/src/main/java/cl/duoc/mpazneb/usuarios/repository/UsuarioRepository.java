@@ -16,5 +16,7 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     List<Usuario> findByPerfilOrderByAliasAsc(Perfil perfil);
 
+    List<Usuario> findAllByOrderByPerfilAscAliasAsc();
+
     boolean existsByAlias(String alias);
 }

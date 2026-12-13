@@ -27,10 +27,17 @@ public class Usuario {
     @Column(nullable = false, length = 64)
     private String claveHash;
 
+    // Hash de la palabra clave de recuperación (se usa para recuperar la contraseña sin correo)
+    @JsonIgnore
+    @Column(length = 64)
+    private String palabraClaveHash;
+
+    // VARCHAR (y no ENUM de MySQL) para poder agregar perfiles nuevos sin cambiar la tabla
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
+    @Column(nullable = false, length = 20, columnDefinition = "VARCHAR(20)")
     private Perfil perfil;
 
+    // false = cuenta pendiente de aprobación o desactivada por el administrador
     @Column(nullable = false)
     private boolean activo = true;
 
@@ -65,6 +72,14 @@ public class Usuario {
 
     public void setClaveHash(String claveHash) {
         this.claveHash = claveHash;
+    }
+
+    public String getPalabraClaveHash() {
+        return palabraClaveHash;
+    }
+
+    public void setPalabraClaveHash(String palabraClaveHash) {
+        this.palabraClaveHash = palabraClaveHash;
     }
 
     public Perfil getPerfil() {

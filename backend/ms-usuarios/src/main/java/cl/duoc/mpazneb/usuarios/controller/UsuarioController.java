@@ -1,6 +1,10 @@
 package cl.duoc.mpazneb.usuarios.controller;
 
+import cl.duoc.mpazneb.usuarios.dto.EstadoRequest;
 import cl.duoc.mpazneb.usuarios.dto.LoginRequest;
+import cl.duoc.mpazneb.usuarios.dto.PerfilRequest;
+import cl.duoc.mpazneb.usuarios.dto.RecuperarRequest;
+import cl.duoc.mpazneb.usuarios.dto.RegistroRequest;
 import cl.duoc.mpazneb.usuarios.dto.UsuarioRequest;
 import cl.duoc.mpazneb.usuarios.model.Perfil;
 import cl.duoc.mpazneb.usuarios.model.Usuario;
@@ -20,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/usuarios")
@@ -43,7 +48,8 @@ public class UsuarioController {
         return servicio.buscarPorId(id);
     }
 
-    // POST /api/usuarios/login  -> 200 con el usuario, o 401 si los datos no coinciden
+    // POST /api/usuarios/login  -> 200 con el usuario, 401 si los datos no coinciden,
+    // o 403 si la cuenta está pendiente de aprobación o desactivada
     @PostMapping("/login")
     public ResponseEntity<Usuario> login(@Valid @RequestBody LoginRequest datos) {
         Usuario usuario = servicio.login(datos.alias(), datos.clave());
@@ -51,6 +57,31 @@ public class UsuarioController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         return ResponseEntity.ok(usuario);
+    }
+
+    // POST /api/usuarios/registro  -> 201; la cuenta queda pendiente hasta que el administrador la apruebe
+    @PostMapping("/registro")
+    public ResponseEntity<Usuario> registrar(@Valid @RequestBody RegistroRequest datos) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(servicio.registrar(datos));
+    }
+
+    // POST /api/usuarios/recuperar  -> 200 si el alias y la palabra clave coinciden, 401 si no
+    @PostMapping("/recuperar")
+    public Map<String, String> recuperarClave(@Valid @RequestBody RecuperarRequest datos) {
+        servicio.recuperarClave(datos);
+        return Map.of("mensaje", "Contraseña actualizada. Ya puedes ingresar");
+    }
+
+    // PUT /api/usuarios/1/perfil  -> modificación del propio perfil (pide la contraseña actual)
+    @PutMapping("/{id}/perfil")
+    public Usuario actualizarPerfil(@PathVariable Long id, @Valid @RequestBody PerfilRequest datos) {
+        return servicio.actualizarPerfil(id, datos);
+    }
+
+    // PATCH /api/usuarios/1/estado  -> el administrador aprueba o desactiva una cuenta
+    @PatchMapping("/{id}/estado")
+    public Usuario cambiarEstado(@PathVariable Long id, @Valid @RequestBody EstadoRequest datos) {
+        return servicio.cambiarEstado(id, datos.activo());
     }
 
     // PATCH /api/usuarios/1/acceso  -> actualiza la fecha de último acceso (ingreso del estudiante)

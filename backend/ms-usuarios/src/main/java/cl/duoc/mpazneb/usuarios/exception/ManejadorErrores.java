@@ -24,6 +24,16 @@ public class ManejadorErrores {
         return respuesta(HttpStatus.CONFLICT, e.getMessage());
     }
 
+    @ExceptionHandler(NoAutorizadoException.class)
+    public ResponseEntity<Map<String, Object>> noAutorizado(NoAutorizadoException e) {
+        return respuesta(HttpStatus.UNAUTHORIZED, e.getMessage());
+    }
+
+    @ExceptionHandler(CuentaInactivaException.class)
+    public ResponseEntity<Map<String, Object>> cuentaInactiva(CuentaInactivaException e) {
+        return respuesta(HttpStatus.FORBIDDEN, e.getMessage());
+    }
+
     // Errores de @Valid: se devuelve el mensaje del primer campo con error
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<Map<String, Object>> validacion(MethodArgumentNotValidException e) {

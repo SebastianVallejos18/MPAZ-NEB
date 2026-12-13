@@ -6,6 +6,7 @@ import cl.duoc.mpazneb.actividadDePrueba
 import cl.duoc.mpazneb.asignacionDePrueba
 import cl.duoc.mpazneb.data.repository.ActividadRepository
 import cl.duoc.mpazneb.data.repository.AsignacionRepository
+import cl.duoc.mpazneb.data.repository.ColeccionRepository
 import cl.duoc.mpazneb.data.repository.PokemonRepository
 import cl.duoc.mpazneb.model.Asignacion
 import cl.duoc.mpazneb.model.EstadoAsignacion
@@ -46,6 +47,7 @@ class SesionEstudianteViewModelTest {
     private val actividadRepo = mockk<ActividadRepository>()
     private val asignacionRepo = mockk<AsignacionRepository>()
     private val pokemonRepo = mockk<PokemonRepository>()
+    private val coleccionRepo = mockk<ColeccionRepository>()
 
     private lateinit var viewModel: SesionEstudianteViewModel
 
@@ -56,8 +58,9 @@ class SesionEstudianteViewModelTest {
         // Por defecto el microservicio devuelve la asignación tal como se envió
         coEvery { asignacionRepo.actualizarProgreso(any()) } answers { firstArg() }
         coEvery { pokemonRepo.obtenerPremio() } returns pikachu
+        coEvery { coleccionRepo.guardar(any(), any(), any()) } returns 1L
         viewModel = SesionEstudianteViewModel(
-            aplicacion, actividadRepo, asignacionRepo, pokemonRepo, lector, vibrador
+            aplicacion, actividadRepo, asignacionRepo, pokemonRepo, lector, vibrador, coleccionRepo
         )
     }
 
@@ -128,13 +131,40 @@ class SesionEstudianteViewModelTest {
     }
 
     @Test
+    fun `el premio se guarda en la coleccion local del estudiante`() = runTest {
+        coEvery { asignacionRepo.buscarPorId(50) } returns
+                asignacionDePrueba(estado = EstadoAsignacion.Finalizada, intentos = 1, aciertos = 1)
+        actividadCon(intentos = 1)
+
+        viewModel.cargar(50)
+        advanceUntilIdle()
+
+        assertTrue(viewModel.uiState.value.premioGuardado)
+        coVerify { coleccionRepo.guardar(3, pikachu, "Sumas hasta 20") }
+    }
+
+    @Test
+    fun `si Room falla el premio igual se muestra`() = runTest {
+        coEvery { coleccionRepo.guardar(any(), any(), any()) } throws IllegalStateException("disco lleno")
+        coEvery { asignacionRepo.buscarPorId(50) } returns
+                asignacionDePrueba(estado = EstadoAsignacion.Finalizada, intentos = 1, aciertos = 1)
+        actividadCon(intentos = 1)
+
+        viewModel.cargar(50)
+        advanceUntilIdle()
+
+        assertEquals(pikachu, viewModel.uiState.value.premio)
+        assertFalse(viewModel.uiState.value.premioGuardado)
+    }
+
+    @Test
     fun `sin asignacion o sin preguntas muestra mensaje`() = runTest {
         coEvery { asignacionRepo.buscarPorId(99) } returns null
         viewModel.cargar(99)
         advanceUntilIdle()
         assertEquals("No se pudo abrir la actividad", viewModel.uiState.value.mensaje)
 
-        val otro = SesionEstudianteViewModel(aplicacion, actividadRepo, asignacionRepo, pokemonRepo, lector, vibrador)
+        val otro = SesionEstudianteViewModel(aplicacion, actividadRepo, asignacionRepo, pokemonRepo, lector, vibrador, coleccionRepo)
         coEvery { asignacionRepo.buscarPorId(50) } returns asignacionDePrueba()
         actividadCon(intentos = 1, cantidadPreguntas = 0)
         otro.cargar(50)

@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.mpazneb.data.repository.ActividadRepository
 import cl.duoc.mpazneb.data.repository.AsignacionRepository
+import cl.duoc.mpazneb.data.repository.ColeccionRepository
 import cl.duoc.mpazneb.data.repository.PokemonRepository
 import cl.duoc.mpazneb.di.AppModule
 import cl.duoc.mpazneb.model.Asignacion
@@ -50,7 +51,9 @@ data class SesionEstudianteUiState(
     val mensaje: String? = null,
     // Premio de la PokeAPI al terminar con al menos un acierto
     val premio: Pokemon? = null,
-    val cargandoPremio: Boolean = false
+    val cargandoPremio: Boolean = false,
+    // true cuando el premio quedó guardado en la colección local (Room)
+    val premioGuardado: Boolean = false
 ) {
     val preguntaActual: Pregunta? get() = preguntas.getOrNull(indice)
     val puedeReintentar: Boolean get() = intento < intentosPermitidos
@@ -64,7 +67,8 @@ class SesionEstudianteViewModel @JvmOverloads constructor(
     private val asignacionRepo: AsignacionRepository = AppModule.asignacionRepository,
     private val pokemonRepo: PokemonRepository = AppModule.pokemonRepository,
     private val lector: LectorVoz = LectorVoz(application),
-    private val vibrador: Vibrador = Vibrador(application)
+    private val vibrador: Vibrador = Vibrador(application),
+    private val coleccionRepo: ColeccionRepository = AppModule.coleccionRepository
 ) : AndroidViewModel(application) {
 
     val hablando: StateFlow<Boolean> = lector.hablando
@@ -261,6 +265,7 @@ class SesionEstudianteViewModel @JvmOverloads constructor(
                         aciertos = 0,
                         errores = 0,
                         premio = null,
+                        premioGuardado = false,
                         etapa = EtapaSesion.Respondiendo
                     )
                 }
@@ -301,11 +306,24 @@ class SesionEstudianteViewModel @JvmOverloads constructor(
             try {
                 val pokemon = pokemonRepo.obtenerPremio()
                 _uiState.update { it.copy(premio = pokemon) }
+                guardarEnColeccion(pokemon)
             } catch (ex: Exception) {
                 _uiState.update { it.copy(premio = null) }
             } finally {
                 _uiState.update { it.copy(cargandoPremio = false) }
             }
+        }
+    }
+
+    // Persistencia local: el premio se guarda en Room para verlo después en "Mi colección".
+    // Si falla, solo no queda guardado; la sesión sigue igual.
+    private suspend fun guardarEnColeccion(pokemon: Pokemon) {
+        val estudianteId = asignacion?.estudianteId ?: return
+        try {
+            coleccionRepo.guardar(estudianteId, pokemon, _uiState.value.nombreActividad)
+            _uiState.update { it.copy(premioGuardado = true) }
+        } catch (ex: Exception) {
+            _uiState.update { it.copy(premioGuardado = false) }
         }
     }
 

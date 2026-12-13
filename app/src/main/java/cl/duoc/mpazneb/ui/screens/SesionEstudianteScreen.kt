@@ -52,6 +52,7 @@ import cl.duoc.mpazneb.viewmodel.SesionEstudianteViewModel
 fun SesionEstudianteScreen(
     asignacionId: Long,
     onSalir: () -> Unit,
+    onVerColeccion: () -> Unit,
     viewModel: SesionEstudianteViewModel = viewModel()
 ) {
     val estado by viewModel.uiState.collectAsState()
@@ -110,7 +111,8 @@ fun SesionEstudianteScreen(
                         estado = estado,
                         onReintentar = viewModel::reintentar,
                         onTerminar = { viewModel.terminar(onSalir) },
-                        onSalir = onSalir
+                        onSalir = onSalir,
+                        onVerColeccion = onVerColeccion
                     )
                 }
             }
@@ -308,7 +310,8 @@ private fun VistaResultado(
     estado: SesionEstudianteUiState,
     onReintentar: () -> Unit,
     onTerminar: () -> Unit,
-    onSalir: () -> Unit
+    onSalir: () -> Unit,
+    onVerColeccion: () -> Unit
 ) {
     Text(
         text = "¡Terminaste!",
@@ -326,6 +329,18 @@ private fun VistaResultado(
 
     // Premio de la PokeAPI (solo aparece si hubo al menos un acierto)
     TarjetaPokemon(pokemon = estado.premio, cargando = estado.cargandoPremio)
+
+    // Persistencia local: el premio quedó guardado en Room
+    if (estado.premioGuardado) {
+        Text(
+            text = "Se guardó en tu colección",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.primary
+        )
+    }
+    OutlinedButton(onClick = onVerColeccion, modifier = Modifier.fillMaxWidth().height(56.dp)) {
+        Text("Ver mi colección")
+    }
 
     if (estado.puedeReintentar) {
         Text(

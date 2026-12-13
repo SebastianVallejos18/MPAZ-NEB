@@ -15,6 +15,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import cl.duoc.mpazneb.ui.screens.AsistenteScreen
 import cl.duoc.mpazneb.ui.screens.CatalogoScreen
+import cl.duoc.mpazneb.ui.screens.ColeccionScreen
 import cl.duoc.mpazneb.ui.screens.DetalleAsignacionScreen
 import cl.duoc.mpazneb.ui.screens.FormularioActividadScreen
 import cl.duoc.mpazneb.ui.screens.FormularioPreguntaScreen
@@ -234,7 +235,15 @@ fun AppNavigation() {
             val asignacionId = entrada.arguments?.getLong("asignacionId") ?: 0L
             SesionEstudianteScreen(
                 asignacionId = asignacionId,
-                onSalir = cerrarSesion
+                onSalir = cerrarSesion,
+                onVerColeccion = { navController.navigate(Ruta.ColeccionPokemon.ruta) }
+            )
+        }
+
+        composable(Ruta.ColeccionPokemon.ruta) {
+            ColeccionScreen(
+                estudianteId = usuarioActual?.id ?: 0L,
+                onVolver = { navController.popBackStack() }
             )
         }
     }

@@ -1,7 +1,12 @@
 package cl.duoc.mpazneb
 
 import android.app.Application
+import cl.duoc.mpazneb.di.AppModule
 
-// Ya no se crea la base local (Room): los datos viven en los microservicios.
-// Las dependencias se obtienen desde di/AppModule.
-class MpazApplication : Application()
+// Se ejecuta una vez al abrir la app: entrega el contexto a AppModule para crear la base local (Room)
+class MpazApplication : Application() {
+    override fun onCreate() {
+        super.onCreate()
+        AppModule.iniciar(this)
+    }
+}

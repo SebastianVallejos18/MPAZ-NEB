@@ -3,6 +3,8 @@ import java.util.Properties
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
+    // KSP genera el código de Room (DAO y base de datos) al compilar
+    alias(libs.plugins.ksp)
 }
 
 // Datos de la firma del APK (archivo keystore.properties en la raíz del proyecto).
@@ -84,6 +86,11 @@ dependencies {
 
     // Coil: muestra la imagen del Pokémon desde su URL
     implementation(libs.coil.compose)
+
+    // Room: persistencia local (colección de Pokémon ganados, solo en el teléfono)
+    implementation(libs.androidx.room.runtime)
+    implementation(libs.androidx.room.ktx)
+    ksp(libs.androidx.room.compiler)
 
     // Pruebas unitarias: JUnit 4 + corrutinas de prueba (como el repo my-pokemon del profe) + MockK (Guía 15)
     testImplementation(libs.junit)

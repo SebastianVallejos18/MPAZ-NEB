@@ -18,6 +18,7 @@ import retrofit2.Response
 // Datos ficticios reutilizables en todas las pruebas
 
 val admin = Usuario(id = 1, alias = "admin", perfil = Perfil.Administrador)
+val docente = Usuario(id = 6, alias = "docente1", perfil = Perfil.Docente)
 val asistente = Usuario(id = 2, alias = "asistente1", perfil = Perfil.Asistente)
 val estudiante = Usuario(id = 3, alias = "estudiante1", perfil = Perfil.Estudiante)
 

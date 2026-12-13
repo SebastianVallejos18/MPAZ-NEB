@@ -4,7 +4,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import cl.duoc.mpazneb.data.repository.UsuarioRepository
 import cl.duoc.mpazneb.di.AppModule
-import cl.duoc.mpazneb.model.Perfil
 import cl.duoc.mpazneb.model.Usuario
 import cl.duoc.mpazneb.util.mensajeDeError
 import cl.duoc.mpazneb.util.validarAlias
@@ -75,7 +74,8 @@ class LoginViewModel(
                 return@ejecutar
             }
 
-            if (usuario.perfil == Perfil.Estudiante) {
+            // Polimorfismo: cada perfil sabe si entra con contraseña o no
+            if (!usuario.perfil.ingresaConClave) {
                 _uiState.update {
                     it.copy(errorGeneral = "Los estudiantes ingresan con el código que entrega la asistente")
                 }

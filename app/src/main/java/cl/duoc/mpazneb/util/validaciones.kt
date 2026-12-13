@@ -2,6 +2,7 @@ package cl.duoc.mpazneb.util
 
 import cl.duoc.mpazneb.model.EstadoActividad
 import cl.duoc.mpazneb.model.Modulo
+import cl.duoc.mpazneb.model.Perfil
 
 // Cada función devuelve el mensaje de error, o null si el valor es válido
 fun validarAlias(alias: String): String? = when {
@@ -15,6 +16,33 @@ fun validarAlias(alias: String): String? = when {
 fun validarClave(clave: String): String? = when {
     clave.isBlank() -> "Ingresa tu contraseña"
     clave.length < 6 -> "La contraseña debe tener al menos 6 caracteres"
+    else -> null
+}
+
+fun validarConfirmacion(clave: String, confirmacion: String): String? = when {
+    confirmacion.isBlank() -> "Repite la contraseña"
+    confirmacion != clave -> "Las contraseñas no coinciden"
+    else -> null
+}
+
+// Palabra clave para recuperar la contraseña (no se usa correo institucional)
+fun validarPalabraClave(palabra: String): String? = when {
+    palabra.isBlank() -> "Ingresa la palabra clave"
+    palabra.trim().length < 4 -> "Debe tener al menos 4 caracteres"
+    palabra.trim().length > 30 -> "No puede superar los 30 caracteres"
+    else -> null
+}
+
+// En Mi perfil la nueva contraseña es opcional: vacía significa "no cambiar"
+fun validarClaveOpcional(clave: String): String? =
+    if (clave.isEmpty()) null else validarClave(clave)
+
+fun validarPalabraClaveOpcional(palabra: String): String? =
+    if (palabra.isEmpty()) null else validarPalabraClave(palabra)
+
+fun validarPerfilRegistro(perfil: Perfil?): String? = when {
+    perfil == null -> "Elige un perfil"
+    !perfil.seRegistraDesdeApp -> "Este perfil no puede registrarse desde la app"
     else -> null
 }
 

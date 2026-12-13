@@ -18,9 +18,13 @@ import cl.duoc.mpazneb.ui.screens.CatalogoScreen
 import cl.duoc.mpazneb.ui.screens.DetalleAsignacionScreen
 import cl.duoc.mpazneb.ui.screens.FormularioActividadScreen
 import cl.duoc.mpazneb.ui.screens.FormularioPreguntaScreen
+import cl.duoc.mpazneb.ui.screens.GestionUsuariosScreen
 import cl.duoc.mpazneb.ui.screens.IngresoEstudianteScreen
 import cl.duoc.mpazneb.ui.screens.LoginScreen
+import cl.duoc.mpazneb.ui.screens.MiPerfilScreen
 import cl.duoc.mpazneb.ui.screens.PreguntasActividadScreen
+import cl.duoc.mpazneb.ui.screens.RecuperarClaveScreen
+import cl.duoc.mpazneb.ui.screens.RegistroScreen
 import cl.duoc.mpazneb.ui.screens.ResultadosScreen
 import cl.duoc.mpazneb.ui.screens.SesionEstudianteScreen
 import cl.duoc.mpazneb.viewmodel.SesionViewModel
@@ -83,16 +87,47 @@ fun AppNavigation() {
                         popUpTo(Ruta.Login.ruta) { inclusive = true }
                     }
                 },
-                onIngresoEstudiante = { navController.navigate(Ruta.IngresoEstudiante.ruta) }
+                onIngresoEstudiante = { navController.navigate(Ruta.IngresoEstudiante.ruta) },
+                onRegistro = { navController.navigate(Ruta.Registro.ruta) },
+                onRecuperarClave = { navController.navigate(Ruta.RecuperarClave.ruta) }
             )
         }
 
-        // Admin --------------------------------------------------------------
+        composable(Ruta.Registro.ruta) {
+            RegistroScreen(onVolver = { navController.popBackStack() })
+        }
+
+        composable(Ruta.RecuperarClave.ruta) {
+            RecuperarClaveScreen(onVolver = { navController.popBackStack() })
+        }
+
+        // Mi perfil (Administrador, Docente y Asistente) ---------------------------
+
+        composable(Ruta.MiPerfil.ruta) {
+            MiPerfilScreen(
+                usuario = usuarioActual,
+                onPerfilActualizado = sesionViewModel::actualizarUsuario,
+                onVolver = { navController.popBackStack() }
+            )
+        }
+
+        // Administrador: gestión de cuentas --------------------------------------
 
         composable(Ruta.InicioAdmin.ruta) {
+            GestionUsuariosScreen(
+                usuario = usuarioActual,
+                onMiPerfil = { navController.navigate(Ruta.MiPerfil.ruta) },
+                onCerrarSesion = cerrarSesion
+            )
+        }
+
+        // Docente: catálogo de actividades ---------------------------------------
+
+        composable(Ruta.InicioDocente.ruta) {
             CatalogoScreen(
                 usuario = usuarioActual,
                 onCerrarSesion = cerrarSesion,
+                onMiPerfil = { navController.navigate(Ruta.MiPerfil.ruta) },
                 onNuevaActividad = { navController.navigate(Ruta.FormularioActividad.conId(0)) },
                 onEditarActividad = { id -> navController.navigate(Ruta.FormularioActividad.conId(id)) },
                 onPreguntas = { id -> navController.navigate(Ruta.PreguntasActividad.conId(id)) }
@@ -154,6 +189,7 @@ fun AppNavigation() {
             AsistenteScreen(
                 usuario = usuarioActual,
                 onCerrarSesion = cerrarSesion,
+                onMiPerfil = { navController.navigate(Ruta.MiPerfil.ruta) },
                 onVerResultados = { navController.navigate(Ruta.ResultadosAsistente.ruta) }
             )
         }

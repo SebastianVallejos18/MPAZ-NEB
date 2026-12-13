@@ -15,6 +15,10 @@ class SesionViewModelTest {
         viewModel.iniciarSesion(asistente)
         assertEquals(asistente, viewModel.usuarioActual.value)
 
+        val renombrado = asistente.copy(alias = "asistente_nueva")
+        viewModel.actualizarUsuario(renombrado)
+        assertEquals("asistente_nueva", viewModel.usuarioActual.value?.alias)
+
         viewModel.cerrarSesion()
         assertNull(viewModel.usuarioActual.value)
     }

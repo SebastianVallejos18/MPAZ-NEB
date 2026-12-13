@@ -45,6 +45,7 @@ import cl.duoc.mpazneb.viewmodel.CatalogoViewModel
 fun CatalogoScreen(
     usuario: Usuario?,
     onCerrarSesion: () -> Unit,
+    onMiPerfil: () -> Unit,
     onNuevaActividad: () -> Unit,
     onEditarActividad: (Long) -> Unit,
     onPreguntas: (Long) -> Unit,
@@ -92,6 +93,9 @@ fun CatalogoScreen(
                             text = "Sesión de ${usuario?.alias ?: ""}",
                             style = MaterialTheme.typography.bodyMedium
                         )
+                    }
+                    TextButton(onClick = onMiPerfil) {
+                        Text("Mi perfil")
                     }
                     TextButton(onClick = onCerrarSesion) {
                         Text("Salir")

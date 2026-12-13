@@ -3,6 +3,8 @@ package cl.duoc.mpazneb.viewmodel
 import cl.duoc.mpazneb.MainDispatcherRule
 import cl.duoc.mpazneb.admin
 import cl.duoc.mpazneb.data.repository.UsuarioRepository
+import cl.duoc.mpazneb.docente
+import cl.duoc.mpazneb.errorHttp
 import cl.duoc.mpazneb.estudiante
 import cl.duoc.mpazneb.util.MENSAJE_SIN_CONEXION
 import io.mockk.coEvery
@@ -99,5 +101,28 @@ class LoginViewModelTest {
 
         assertEquals(MENSAJE_SIN_CONEXION, viewModel.uiState.value.errorGeneral)
         assertFalse(viewModel.uiState.value.cargando)
+    }
+
+    @Test
+    fun `cuenta pendiente muestra el mensaje del microservicio`() = runTest {
+        coEvery { repositorio.login(any(), any()) } throws errorHttp(403)
+        escribir("docente2", "clave123")
+
+        viewModel.onIngresar()
+        advanceUntilIdle()
+
+        assertEquals("Mensaje del servidor", viewModel.uiState.value.errorGeneral)
+        assertNull(viewModel.uiState.value.usuarioIngresado)
+    }
+
+    @Test
+    fun `un docente ingresa con contrasena`() = runTest {
+        coEvery { repositorio.login("docente1", "docente123") } returns docente
+        escribir("docente1", "docente123")
+
+        viewModel.onIngresar()
+        advanceUntilIdle()
+
+        assertEquals(docente, viewModel.uiState.value.usuarioIngresado)
     }
 }

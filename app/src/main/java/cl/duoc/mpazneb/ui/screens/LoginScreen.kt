@@ -42,6 +42,8 @@ import cl.duoc.mpazneb.viewmodel.LoginViewModel
 fun LoginScreen(
     onLoginExitoso: (Usuario) -> Unit,
     onIngresoEstudiante: () -> Unit,
+    onRegistro: () -> Unit,
+    onRecuperarClave: () -> Unit,
     viewModel: LoginViewModel = viewModel()
 ) {
     val estado by viewModel.uiState.collectAsState()
@@ -155,7 +157,15 @@ fun LoginScreen(
             }
         }
 
-        Spacer(Modifier.height(16.dp))
+        TextButton(onClick = onRecuperarClave, modifier = Modifier.fillMaxWidth()) {
+            Text("¿Olvidaste tu contraseña?")
+        }
+
+        TextButton(onClick = onRegistro, modifier = Modifier.fillMaxWidth()) {
+            Text("¿Eres docente o asistente? Crear cuenta")
+        }
+
+        Spacer(Modifier.height(8.dp))
 
         TextButton(
             onClick = onIngresoEstudiante,

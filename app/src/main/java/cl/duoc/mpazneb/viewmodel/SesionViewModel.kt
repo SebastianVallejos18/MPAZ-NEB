@@ -15,6 +15,11 @@ class SesionViewModel : ViewModel() {
         _usuarioActual.value = usuario
     }
 
+    // Después de editar Mi perfil se reemplaza el usuario guardado (por ejemplo, si cambió el alias)
+    fun actualizarUsuario(usuario: Usuario) {
+        _usuarioActual.value = usuario
+    }
+
     fun cerrarSesion() {
         _usuarioActual.value = null
     }

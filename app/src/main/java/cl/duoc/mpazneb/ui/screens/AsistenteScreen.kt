@@ -49,6 +49,7 @@ import cl.duoc.mpazneb.viewmodel.AsistenteViewModel
 fun AsistenteScreen(
     usuario: Usuario?,
     onCerrarSesion: () -> Unit,
+    onMiPerfil: () -> Unit,
     onVerResultados: () -> Unit,
     viewModel: AsistenteViewModel = viewModel()
 ) {
@@ -87,6 +88,9 @@ fun AsistenteScreen(
                             text = "Sesión de ${usuario?.alias ?: ""}",
                             style = MaterialTheme.typography.bodyMedium
                         )
+                    }
+                    TextButton(onClick = onMiPerfil) {
+                        Text("Mi perfil")
                     }
                     TextButton(onClick = onCerrarSesion) {
                         Text("Salir")

@@ -2,6 +2,7 @@ package cl.duoc.mpazneb.util
 
 import cl.duoc.mpazneb.model.EstadoActividad
 import cl.duoc.mpazneb.model.Modulo
+import cl.duoc.mpazneb.model.Perfil
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -20,6 +21,38 @@ class ValidacionesTest {
         assertNotNull(validarAlias("ab"))
         assertNotNull(validarAlias("a".repeat(21)))
         assertEquals("Usa solo letras, números o guion bajo", validarAlias("hola mundo!"))
+    }
+
+    @Test
+    fun `confirmacion debe coincidir con la clave`() {
+        assertEquals("Repite la contraseña", validarConfirmacion("clave123", ""))
+        assertEquals("Las contraseñas no coinciden", validarConfirmacion("clave123", "clave124"))
+        assertNull(validarConfirmacion("clave123", "clave123"))
+    }
+
+    @Test
+    fun `palabra clave entre 4 y 30 caracteres`() {
+        assertEquals("Ingresa la palabra clave", validarPalabraClave(" "))
+        assertNotNull(validarPalabraClave("abc"))
+        assertNotNull(validarPalabraClave("a".repeat(31)))
+        assertNull(validarPalabraClave("marcelapaz"))
+    }
+
+    @Test
+    fun `campos opcionales vacios no tienen error`() {
+        assertNull(validarClaveOpcional(""))
+        assertNotNull(validarClaveOpcional("123"))
+        assertNull(validarPalabraClaveOpcional(""))
+        assertNotNull(validarPalabraClaveOpcional("ab"))
+    }
+
+    @Test
+    fun `perfil de registro debe ser docente o asistente`() {
+        assertEquals("Elige un perfil", validarPerfilRegistro(null))
+        assertNotNull(validarPerfilRegistro(Perfil.Administrador))
+        assertNotNull(validarPerfilRegistro(Perfil.Estudiante))
+        assertNull(validarPerfilRegistro(Perfil.Docente))
+        assertNull(validarPerfilRegistro(Perfil.Asistente))
     }
 
     @Test

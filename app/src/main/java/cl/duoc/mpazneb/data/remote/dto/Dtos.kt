@@ -18,6 +18,42 @@ data class LoginRequest(
     val clave: String
 )
 
+data class RegistroRequest(
+    val alias: String,
+    val clave: String,
+    val perfil: String,
+    val palabraClave: String
+)
+
+data class RecuperarRequest(
+    val alias: String,
+    val palabraClave: String,
+    val nuevaClave: String
+)
+
+data class PerfilRequest(
+    val alias: String,
+    val claveActual: String,
+    val nuevaClave: String?,
+    val nuevaPalabraClave: String?
+)
+
+data class EstadoRequest(
+    val activo: Boolean
+)
+
+// Para que el administrador cree estudiantes (no llevan contraseña)
+data class UsuarioRequest(
+    val alias: String,
+    val clave: String?,
+    val perfil: String,
+    val activo: Boolean?
+)
+
+data class MensajeDto(
+    val mensaje: String = ""
+)
+
 // ---------- ms-actividades ----------
 
 data class ActividadDto(

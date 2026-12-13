@@ -1,7 +1,13 @@
 package cl.duoc.mpazneb.data.repository
 
 import cl.duoc.mpazneb.data.remote.api.UsuarioApi
+import cl.duoc.mpazneb.data.remote.dto.EstadoRequest
 import cl.duoc.mpazneb.data.remote.dto.LoginRequest
+import cl.duoc.mpazneb.data.remote.dto.MensajeDto
+import cl.duoc.mpazneb.data.remote.dto.PerfilRequest
+import cl.duoc.mpazneb.data.remote.dto.RecuperarRequest
+import cl.duoc.mpazneb.data.remote.dto.RegistroRequest
+import cl.duoc.mpazneb.data.remote.dto.UsuarioRequest
 import cl.duoc.mpazneb.data.remote.dto.UsuarioDto
 import cl.duoc.mpazneb.errorHttp
 import cl.duoc.mpazneb.model.Perfil
@@ -10,7 +16,9 @@ import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.fail
 import org.junit.Test
 import retrofit2.HttpException
 
@@ -64,6 +72,64 @@ class UsuarioRepositoryTest {
 
         assertEquals(2, estudiantes.size)
         coVerify { api.listar("ESTUDIANTE") }
+    }
+
+    @Test
+    fun `login con cuenta pendiente 403 se relanza con su mensaje`() = runTest {
+        coEvery { api.login(any()) } throws errorHttp(403)
+        try {
+            repositorio.login("docente2", "clave123")
+            fail("Debía lanzar HttpException")
+        } catch (e: HttpException) {
+            assertEquals(403, e.code())
+        }
+    }
+
+    @Test
+    fun `registrar envia el perfil como texto`() = runTest {
+        val esperado = RegistroRequest("docente2", "clave123", "DOCENTE", "colegio")
+        coEvery { api.registrar(esperado) } returns
+                UsuarioDto(id = 7, alias = "docente2", perfil = "DOCENTE", activo = false)
+
+        val usuario = repositorio.registrar("docente2", "clave123", Perfil.Docente, "colegio")
+
+        assertEquals(Perfil.Docente, usuario.perfil)
+        assertFalse(usuario.activo)
+    }
+
+    @Test
+    fun `recuperar clave devuelve el mensaje del servidor`() = runTest {
+        coEvery { api.recuperarClave(RecuperarRequest("admin", "marcelapaz", "nueva123")) } returns
+                MensajeDto("Contraseña actualizada")
+        assertEquals("Contraseña actualizada", repositorio.recuperarClave("admin", "marcelapaz", "nueva123"))
+    }
+
+    @Test
+    fun `actualizar perfil envia null en los campos vacios`() = runTest {
+        val esperado = PerfilRequest("admin2", "admin123", null, null)
+        coEvery { api.actualizarPerfil(1, esperado) } returns
+                UsuarioDto(id = 1, alias = "admin2", perfil = "ADMINISTRADOR")
+
+        val usuario = repositorio.actualizarPerfil(1, "admin2", "admin123", "", " ")
+
+        assertEquals("admin2", usuario.alias)
+        coVerify { api.actualizarPerfil(1, esperado) }
+    }
+
+    @Test
+    fun `cambiar estado crear estudiante listar todos y eliminar`() = runTest {
+        coEvery { api.cambiarEstado(7, EstadoRequest(true)) } returns
+                UsuarioDto(id = 7, alias = "docente2", perfil = "DOCENTE", activo = true)
+        coEvery { api.crear(UsuarioRequest("estudiante4", null, "ESTUDIANTE", true)) } returns
+                UsuarioDto(id = 8, alias = "estudiante4", perfil = "ESTUDIANTE")
+        coEvery { api.listar(null) } returns listOf(dtoAsistente)
+        coEvery { api.eliminar(8) } returns Unit
+
+        assertEquals(true, repositorio.cambiarEstado(7, true).activo)
+        assertEquals(Perfil.Estudiante, repositorio.crearEstudiante("estudiante4").perfil)
+        assertEquals(1, repositorio.listarTodos().size)
+        repositorio.eliminar(8)
+        coVerify { api.eliminar(8) }
     }
 
     @Test

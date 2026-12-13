@@ -4,7 +4,11 @@ import cl.duoc.mpazneb.model.Perfil
 
 sealed class Ruta(val ruta: String) {
     data object Login : Ruta("login")
+    data object Registro : Ruta("registro")
+    data object RecuperarClave : Ruta("recuperar_clave")
+    data object MiPerfil : Ruta("mi_perfil")
     data object InicioAdmin : Ruta("inicio_admin")
+    data object InicioDocente : Ruta("inicio_docente")
     data object InicioAsistente : Ruta("inicio_asistente")
     data object InicioEstudiante : Ruta("inicio_estudiante")
 
@@ -22,6 +26,7 @@ sealed class Ruta(val ruta: String) {
     }
 
     data object IngresoEstudiante : Ruta("ingreso_estudiante")
+    data object ColeccionPokemon : Ruta("coleccion_pokemon")
 
     data object SesionEstudiante : Ruta("sesion_estudiante/{asignacionId}") {
         fun conId(id: Long): String = "sesion_estudiante/$id"
@@ -37,6 +42,7 @@ sealed class Ruta(val ruta: String) {
 // Decide a qué pantalla va cada perfil después de ingresar
 fun rutaInicioDe(perfil: Perfil): String = when (perfil) {
     Perfil.Administrador -> Ruta.InicioAdmin.ruta
+    Perfil.Docente -> Ruta.InicioDocente.ruta
     Perfil.Asistente -> Ruta.InicioAsistente.ruta
     Perfil.Estudiante -> Ruta.InicioEstudiante.ruta
 }

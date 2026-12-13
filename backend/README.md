@@ -4,7 +4,7 @@ Tres microservicios independientes. Cada uno tiene su propia base de datos MySQL
 
 | Microservicio | Puerto | Base de datos | Responsabilidad |
 |---|---|---|---|
-| `ms-usuarios` | 8081 | `mpaz_usuarios` | Usuarios ficticios y login |
+| `ms-usuarios` | 8081 | `mpaz_usuarios` | Usuarios ficticios (4 perfiles), login, registro con aprobación, recuperación de contraseña y perfil |
 | `ms-actividades` | 8082 | `mpaz_actividades` | Actividades y sus preguntas |
 | `ms-asignaciones` | 8083 | `mpaz_asignaciones` | Asignaciones (código temporal) y respuestas |
 
@@ -20,6 +20,10 @@ Tres microservicios independientes. Cada uno tiene su propia base de datos MySQL
 4. Ejecutar `UsuariosApplication`, `ActividadesApplication` y `AsignacionesApplication` (flecha verde junto a cada `main`).
    Tip: *Run → Edit Configurations → + → Compound*, agregar las tres y así se encienden con un solo clic.
 5. Al primer arranque se cargan los datos de prueba (usuarios y 4 actividades con 12 preguntas).
+
+> **Si ya tenías la base `mpaz_usuarios` de la Evaluación 4**, ejecuta una vez en phpMyAdmin:
+> `ALTER TABLE usuarios MODIFY perfil VARCHAR(20) NOT NULL;` para que acepte el nuevo perfil `DOCENTE`.
+> Con una base nueva no hace falta.
 
 > El `pom.xml` de `backend/` solo agrupa los módulos. Cada microservicio sigue siendo una aplicación
 > independiente: se ejecuta por separado, en su propio puerto y con su propia base de datos.

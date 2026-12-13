@@ -10,6 +10,7 @@ import cl.duoc.mpazneb.data.repository.PokemonRepository
 import cl.duoc.mpazneb.di.AppModule
 import cl.duoc.mpazneb.model.Asignacion
 import cl.duoc.mpazneb.model.EstadoAsignacion
+import cl.duoc.mpazneb.model.Modulo
 import cl.duoc.mpazneb.model.Pokemon
 import cl.duoc.mpazneb.model.Pregunta
 import cl.duoc.mpazneb.model.Respuesta
@@ -35,6 +36,8 @@ data class SesionEstudianteUiState(
     val cargando: Boolean = true,
     val guardando: Boolean = false,
     val nombreActividad: String = "",
+    // Módulo de la actividad (rojo Lectura / azul Matemática en la pantalla)
+    val modulo: Modulo? = null,
     val instrucciones: String = "",
     val textoBase: String = "",
     val preguntas: List<Pregunta> = emptyList(),
@@ -136,6 +139,7 @@ class SesionEstudianteViewModel @JvmOverloads constructor(
                     it.copy(
                         cargando = false,
                         nombreActividad = actividad.nombre,
+                        modulo = actividad.modulo,
                         instrucciones = actividad.instrucciones,
                         textoBase = actividad.textoBase,
                         preguntas = preguntas,

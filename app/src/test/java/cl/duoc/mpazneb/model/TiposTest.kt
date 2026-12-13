@@ -42,6 +42,13 @@ class TiposTest {
         assertTrue(Perfil.Asistente.ingresaConClave)
     }
 
+    @Test
+    fun `tema desde clave y valores por defecto`() {
+        TemaApp.todos().forEach { assertEquals(it, TemaApp.desde(it.clave)) }
+        assertEquals(TemaApp.Sistema, TemaApp.desde(null))
+        assertEquals(TemaApp.Sistema, TemaApp.desde("OTRO"))
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun `una clave desconocida lanza error`() {
         Perfil.desde("PROFESOR")

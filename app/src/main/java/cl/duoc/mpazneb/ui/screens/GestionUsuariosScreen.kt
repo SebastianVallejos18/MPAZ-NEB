@@ -45,6 +45,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.mpazneb.model.Perfil
 import cl.duoc.mpazneb.model.Usuario
 import cl.duoc.mpazneb.ui.components.CampoTexto
+import cl.duoc.mpazneb.ui.components.ChipPerfil
+import cl.duoc.mpazneb.ui.theme.coloresDe
 import cl.duoc.mpazneb.ui.components.EncabezadoPantalla
 import cl.duoc.mpazneb.ui.components.FilaFiltro
 import cl.duoc.mpazneb.ui.components.MensajeError
@@ -191,10 +193,12 @@ private fun TarjetaUsuario(
     onCambiarEstado: () -> Unit,
     onEliminar: () -> Unit
 ) {
-    // Animación: el color de la tarjeta cambia suavemente al aprobar o desactivar
+    // Cada rol tiene su color. Animación: al desactivar la tarjeta pasa suavemente a gris,
+    // y al aprobar vuelve al color del rol.
+    val colores = coloresDe(usuario.perfil)
     val fondo by animateColorAsState(
-        targetValue = if (usuario.activo) MaterialTheme.colorScheme.surfaceVariant
-        else MaterialTheme.colorScheme.tertiaryContainer,
+        targetValue = if (usuario.activo) colores.contenedor
+        else MaterialTheme.colorScheme.surfaceVariant,
         label = "fondoUsuario"
     )
     // Polimorfismo: el perfil decide qué se puede hacer con la cuenta
@@ -202,16 +206,17 @@ private fun TarjetaUsuario(
 
     Card(
         modifier = Modifier.fillMaxWidth(),
-        colors = CardDefaults.cardColors(containerColor = fondo)
+        colors = CardDefaults.cardColors(
+            containerColor = fondo,
+            contentColor = if (usuario.activo) colores.sobreContenedor else MaterialTheme.colorScheme.onSurfaceVariant
+        )
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(modifier = Modifier.weight(1f)) {
+                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    ChipPerfil(usuario.perfil)
                     Text(usuario.alias, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "${usuario.perfil.etiqueta} · ${usuario.perfil.descripcion}",
-                        style = MaterialTheme.typography.bodySmall
-                    )
+                    Text(usuario.perfil.descripcion, style = MaterialTheme.typography.bodySmall)
                 }
                 if (!esAdministrador && !esUnoMismo) {
                     IconButton(onClick = onEliminar, enabled = habilitado) {

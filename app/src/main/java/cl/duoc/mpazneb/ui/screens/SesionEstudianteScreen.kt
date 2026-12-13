@@ -46,6 +46,7 @@ import cl.duoc.mpazneb.util.opciones
 import cl.duoc.mpazneb.util.textoParaLeer
 import cl.duoc.mpazneb.viewmodel.EtapaSesion
 import cl.duoc.mpazneb.viewmodel.SesionEstudianteUiState
+import cl.duoc.mpazneb.ui.components.ChipModulo
 import cl.duoc.mpazneb.viewmodel.SesionEstudianteViewModel
 
 @Composable
@@ -152,6 +153,7 @@ private fun VistaInstrucciones(
     onEscuchar: (String) -> Unit,
     onComenzar: () -> Unit
 ) {
+    estado.modulo?.let { ChipModulo(it) }
     Text(text = estado.nombreActividad, style = MaterialTheme.typography.headlineMedium)
     Text(text = "Antes de empezar", style = MaterialTheme.typography.titleMedium)
     Text(text = estado.instrucciones, style = MaterialTheme.typography.bodyLarge)

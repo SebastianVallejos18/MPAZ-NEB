@@ -25,7 +25,10 @@ import cl.duoc.mpazneb.ui.components.AvisoFormulario
 import cl.duoc.mpazneb.ui.components.BotonCarga
 import cl.duoc.mpazneb.ui.components.CampoClave
 import cl.duoc.mpazneb.ui.components.CampoTexto
+import cl.duoc.mpazneb.ui.components.ChipPerfil
+import cl.duoc.mpazneb.ui.theme.coloresDe
 import cl.duoc.mpazneb.ui.components.EncabezadoPantalla
+import cl.duoc.mpazneb.ui.components.SelectorTema
 import cl.duoc.mpazneb.util.formatearFecha
 import cl.duoc.mpazneb.viewmodel.MiPerfilViewModel
 
@@ -64,31 +67,29 @@ fun MiPerfilScreen(
             )
 
             estado.usuario?.let { actual ->
+                // La tarjeta toma el color del rol
+                val colores = coloresDe(actual.perfil)
                 Card(
                     modifier = Modifier.fillMaxWidth(),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+                    colors = CardDefaults.cardColors(containerColor = colores.contenedor, contentColor = colores.sobreContenedor)
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            text = actual.perfil.etiqueta,
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
+                    Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        ChipPerfil(actual.perfil)
                         Text(
                             text = actual.perfil.descripcion,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onPrimaryContainer
+                            style = MaterialTheme.typography.bodyMedium
                         )
                         if (actual.ultimoAcceso > 0) {
                             Text(
                                 text = "Último acceso: ${formatearFecha(actual.ultimoAcceso)}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                                style = MaterialTheme.typography.bodySmall
                             )
                         }
                     }
                 }
             }
+
+            SelectorTema()
 
             CampoTexto(
                 valor = estado.alias,

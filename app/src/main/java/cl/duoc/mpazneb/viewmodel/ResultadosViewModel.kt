@@ -7,6 +7,7 @@ import cl.duoc.mpazneb.data.repository.AsignacionRepository
 import cl.duoc.mpazneb.data.repository.UsuarioRepository
 import cl.duoc.mpazneb.di.AppModule
 import cl.duoc.mpazneb.model.Asignacion
+import cl.duoc.mpazneb.model.Modulo
 import cl.duoc.mpazneb.util.mensajeDeError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -18,7 +19,9 @@ data class ResumenAsignacion(
     val asignacion: Asignacion,
     val estudiante: String,
     val actividad: String,
-    val totalPreguntas: Int
+    val totalPreguntas: Int,
+    // Módulo de la actividad, para pintar la tarjeta con su color (null si la actividad ya no existe)
+    val modulo: Modulo? = null
 )
 
 class ResultadosViewModel(
@@ -54,7 +57,8 @@ class ResultadosViewModel(
                         asignacion = asignacion,
                         estudiante = estudiantes[asignacion.estudianteId]?.alias ?: "Estudiante",
                         actividad = actividades[asignacion.actividadId]?.nombre ?: "Actividad",
-                        totalPreguntas = totales[asignacion.actividadId] ?: 0
+                        totalPreguntas = totales[asignacion.actividadId] ?: 0,
+                        modulo = actividades[asignacion.actividadId]?.modulo
                     )
                 }
             } catch (e: Exception) {

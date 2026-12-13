@@ -14,7 +14,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -28,9 +27,10 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.mpazneb.model.Dificultad
-import cl.duoc.mpazneb.model.EstadoActividad
 import cl.duoc.mpazneb.model.Modulo
 import cl.duoc.mpazneb.ui.components.CampoTexto
+import cl.duoc.mpazneb.ui.components.EncabezadoPantalla
+import cl.duoc.mpazneb.ui.components.IndicadorPasos
 import cl.duoc.mpazneb.ui.components.SelectorChips
 import cl.duoc.mpazneb.util.etiquetaCurso
 import cl.duoc.mpazneb.util.etiquetaDificultad
@@ -42,7 +42,7 @@ import cl.duoc.mpazneb.viewmodel.FormularioActividadViewModel
 fun FormularioActividadScreen(
     actividadId: Long,
     onVolver: () -> Unit,
-    onActividadCreada: (Long) -> Unit,
+    onSiguiente: (Long) -> Unit,
     viewModel: FormularioActividadViewModel = viewModel()
 ) {
     val estado by viewModel.uiState.collectAsState()
@@ -51,8 +51,12 @@ fun FormularioActividadScreen(
         viewModel.cargar(actividadId)
     }
 
+    // Paso 1 del asistente: al guardar (crear o editar) se pasa al paso 2, las preguntas
     LaunchedEffect(estado.guardado) {
-        if (estado.guardado) onVolver()
+        if (estado.guardado) onSiguiente(estado.actividadId)
+    }
+    LaunchedEffect(estado.idCreado) {
+        estado.idCreado?.let { onSiguiente(it) }
     }
 
     Scaffold { innerPadding ->
@@ -64,10 +68,13 @@ fun FormularioActividadScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Text(
-                text = if (actividadId == 0L) "Nueva actividad" else "Editar actividad",
-                style = MaterialTheme.typography.headlineSmall
+            EncabezadoPantalla(
+                titulo = if (actividadId == 0L) "Nueva actividad" else "Editar actividad",
+                subtitulo = "Paso 1: datos de la actividad",
+                textoAccion = "Cancelar",
+                onAccion = onVolver
             )
+            IndicadorPasos(pasoActual = 1)
 
             CampoTexto(
                 valor = estado.nombre,
@@ -171,18 +178,14 @@ fun FormularioActividadScreen(
                 tipoTeclado = KeyboardType.Number
             )
 
-            SelectorChips(
-                titulo = "Estado",
-                opciones = listOf(
-                    EstadoActividad.Borrador,
-                    EstadoActividad.Disponible,
-                    EstadoActividad.Desactivada
-                ),
-                seleccionada = estado.estado,
-                etiqueta = { etiquetaEstado(it) },
-                onSeleccionar = viewModel::onEstadoChange,
-                error = estado.errorEstado
-            )
+            // El estado (borrador / disponible) se decide en el paso 3, "Publicar"
+            if (actividadId != 0L) {
+                Text(
+                    text = "Estado actual: ${etiquetaEstado(estado.estado)}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
 
             if (estado.errorGeneral != null) {
                 Text(
@@ -206,22 +209,10 @@ fun FormularioActividadScreen(
                         color = MaterialTheme.colorScheme.onPrimary
                     )
                 } else {
-                    Text("Guardar actividad", style = MaterialTheme.typography.titleMedium)
+                    Text("Siguiente: preguntas →", style = MaterialTheme.typography.titleMedium)
                 }
             }
 
-            LaunchedEffect(estado.idCreado) {
-                estado.idCreado?.let { onActividadCreada(it) }
-            }
-
-            OutlinedButton(
-                onClick = onVolver,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-            ) {
-                Text("Cancelar")
-            }
         }
     }
 }

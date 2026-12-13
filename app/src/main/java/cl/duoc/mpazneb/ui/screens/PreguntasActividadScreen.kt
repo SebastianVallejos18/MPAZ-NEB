@@ -12,6 +12,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Card
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -28,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import cl.duoc.mpazneb.model.Pregunta
+import cl.duoc.mpazneb.ui.components.IndicadorPasos
 import cl.duoc.mpazneb.util.etiquetaTipoPregunta
 import cl.duoc.mpazneb.util.letraOpcion
 import cl.duoc.mpazneb.viewmodel.PreguntasActividadViewModel
@@ -38,6 +41,8 @@ fun PreguntasActividadScreen(
     onNuevaPregunta: () -> Unit,
     onEditarPregunta: (Long) -> Unit,
     onVolver: () -> Unit,
+    onAnterior: () -> Unit,
+    onSiguiente: () -> Unit,
     viewModel: PreguntasActividadViewModel = viewModel()
 ) {
     val estado by viewModel.uiState.collectAsState()
@@ -48,6 +53,26 @@ fun PreguntasActividadScreen(
     }
 
     Scaffold(
+        // Navegación del asistente: volver a los datos o avanzar a publicar
+        bottomBar = {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                OutlinedButton(onClick = onAnterior, modifier = Modifier.weight(1f)) {
+                    Text("← Datos")
+                }
+                Button(
+                    onClick = onSiguiente,
+                    enabled = preguntas.isNotEmpty(),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Siguiente →")
+                }
+            }
+        },
         floatingActionButton = {
             ExtendedFloatingActionButton(
                 onClick = onNuevaPregunta,
@@ -61,7 +86,7 @@ fun PreguntasActividadScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(top = 16.dp, bottom = 88.dp),
+            contentPadding = PaddingValues(top = 16.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             item {
@@ -71,16 +96,17 @@ fun PreguntasActividadScreen(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text(text = "Preguntas", style = MaterialTheme.typography.headlineSmall)
+                        Text(text = "Paso 2: preguntas", style = MaterialTheme.typography.headlineSmall)
                         Text(
                             text = estado.nombreActividad,
                             style = MaterialTheme.typography.bodyMedium
                         )
                     }
                     TextButton(onClick = onVolver) {
-                        Text("Volver")
+                        Text("Salir")
                     }
                 }
+                IndicadorPasos(pasoActual = 2, modifier = Modifier.padding(top = 8.dp))
             }
 
             estado.mensaje?.let { mensaje ->

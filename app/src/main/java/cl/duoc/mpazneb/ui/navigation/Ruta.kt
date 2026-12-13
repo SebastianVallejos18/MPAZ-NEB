@@ -3,6 +3,7 @@ package cl.duoc.mpazneb.ui.navigation
 import cl.duoc.mpazneb.model.Perfil
 
 sealed class Ruta(val ruta: String) {
+    data object Inicio : Ruta("inicio")
     data object Login : Ruta("login")
     data object Registro : Ruta("registro")
     data object RecuperarClave : Ruta("recuperar_clave")
@@ -18,6 +19,10 @@ sealed class Ruta(val ruta: String) {
 
     data object PreguntasActividad : Ruta("preguntas/{actividadId}") {
         fun conId(id: Long): String = "preguntas/$id"
+    }
+
+    data object RevisarActividad : Ruta("revisar_actividad/{actividadId}") {
+        fun conId(id: Long): String = "revisar_actividad/$id"
     }
 
     data object FormularioPregunta : Ruta("formulario_pregunta/{actividadId}/{preguntaId}") {

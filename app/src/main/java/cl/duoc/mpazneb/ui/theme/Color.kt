@@ -3,7 +3,8 @@ package cl.duoc.mpazneb.ui.theme
 import androidx.compose.ui.graphics.Color
 
 // Paleta propia de MPAZ NEB (la misma del logo):
-// azul = confianza/escuela, dorado = logro (estrella), verde = Matemática (+)
+// azul = confianza/escuela, dorado = logro (estrella), verde = aciertos.
+// Los colores por módulo (rojo Lectura, azul Matemática) y por rol están en ColoresModulo.kt
 
 // ----- Tema claro -----
 val AzulMpaz = Color(0xFF1E5AA8)

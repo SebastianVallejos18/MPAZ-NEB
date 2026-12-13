@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -23,7 +24,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.material3.LinearProgressIndicator
+import cl.duoc.mpazneb.ui.components.ChipModulo
 import cl.duoc.mpazneb.ui.components.MensajeError
+import cl.duoc.mpazneb.ui.theme.coloresDe
 import cl.duoc.mpazneb.model.EstadoAsignacion
 import cl.duoc.mpazneb.util.etiquetaEstadoAsignacion
 import cl.duoc.mpazneb.util.formatearFecha
@@ -104,11 +107,22 @@ private fun TarjetaResumen(resumen: ResumenAsignacion, onClick: () -> Unit) {
         "Intento ${asignacion.intentos} · ${asignacion.aciertos} de ${resumen.totalPreguntas} aciertos"
     }
 
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    val modulo = resumen.modulo
+    val colores = modulo?.let { coloresDe(it) }
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = if (colores != null) {
+            CardDefaults.cardColors(containerColor = colores.contenedor, contentColor = colores.sobreContenedor)
+        } else {
+            CardDefaults.cardColors()
+        }
+    ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            if (modulo != null) ChipModulo(modulo)
             Text(text = resumen.estudiante, style = MaterialTheme.typography.titleMedium)
             Text(text = resumen.actividad, style = MaterialTheme.typography.bodyLarge)
             Text(

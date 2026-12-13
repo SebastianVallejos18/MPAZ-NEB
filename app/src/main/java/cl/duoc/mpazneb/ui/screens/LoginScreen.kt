@@ -51,7 +51,7 @@ import cl.duoc.mpazneb.viewmodel.LoginViewModel
 @Composable
 fun LoginScreen(
     onLoginExitoso: (Usuario) -> Unit,
-    onIngresoEstudiante: () -> Unit,
+    onVolver: () -> Unit,
     onRegistro: () -> Unit,
     onRecuperarClave: () -> Unit,
     viewModel: LoginViewModel = viewModel()
@@ -71,6 +71,10 @@ fun LoginScreen(
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        TextButton(onClick = onVolver, modifier = Modifier.align(Alignment.Start)) {
+            Text("← Volver")
+        }
+
         // Logo propio (res/drawable/logo_mpaz.xml), con una pequeña animación de entrada
         var logoVisible by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) { logoVisible = true }
@@ -83,19 +87,19 @@ fun LoginScreen(
             painter = painterResource(R.drawable.logo_mpaz),
             contentDescription = "Logo MPAZ NEB",
             modifier = Modifier
-                .size(120.dp)
+                .size(88.dp)
                 .scale(escalaLogo)
         )
 
         Spacer(Modifier.height(12.dp))
 
         Text(
-            text = "MPAZ NEB",
-            style = MaterialTheme.typography.headlineLarge,
+            text = "Personal de la escuela",
+            style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.primary
         )
         Text(
-            text = "Nivelación en Lectura y Matemática",
+            text = "Docentes, asistentes y administración",
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center
         )
@@ -191,17 +195,6 @@ fun LoginScreen(
 
         TextButton(onClick = onRegistro, modifier = Modifier.fillMaxWidth()) {
             Text("¿Eres docente o asistente? Crear cuenta")
-        }
-
-        Spacer(Modifier.height(8.dp))
-
-        TextButton(
-            onClick = onIngresoEstudiante,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(48.dp)
-        ) {
-            Text("Soy estudiante: ingresar con código")
         }
     }
 }

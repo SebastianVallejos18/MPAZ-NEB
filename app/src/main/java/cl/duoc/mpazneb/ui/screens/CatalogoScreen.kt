@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -33,7 +34,9 @@ import cl.duoc.mpazneb.model.Dificultad
 import cl.duoc.mpazneb.model.EstadoActividad
 import cl.duoc.mpazneb.model.Modulo
 import cl.duoc.mpazneb.model.Usuario
+import cl.duoc.mpazneb.ui.components.ChipModulo
 import cl.duoc.mpazneb.ui.components.FilaFiltro
+import cl.duoc.mpazneb.ui.theme.coloresDe
 import cl.duoc.mpazneb.util.etiquetaCurso
 import cl.duoc.mpazneb.util.etiquetaDificultad
 import cl.duoc.mpazneb.util.etiquetaEstado
@@ -172,15 +175,21 @@ private fun TarjetaActividad(
     onClick: () -> Unit,
     onPreguntas: () -> Unit
 ) {
-    Card(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    // La tarjeta toma el color de su módulo (rojo Lectura, azul Matemática)
+    val colores = coloresDe(actividad.modulo)
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = colores.contenedor, contentColor = colores.sobreContenedor)
+    ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            ChipModulo(actividad.modulo)
             Text(text = actividad.nombre, style = MaterialTheme.typography.titleMedium)
             Text(
-                text = "${etiquetaModulo(actividad.modulo)} · " +
-                        "${etiquetaCurso(actividad.cursoRecomendado)} · " +
+                text = "${etiquetaCurso(actividad.cursoRecomendado)} · " +
                         etiquetaDificultad(actividad.dificultad),
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -189,16 +198,16 @@ private fun TarjetaActividad(
                 text = etiquetaEstado(actividad.estado),
                 style = MaterialTheme.typography.labelLarge,
                 color = if (actividad.estado == EstadoActividad.Disponible) {
-                    MaterialTheme.colorScheme.primary
+                    colores.principal
                 } else {
-                    MaterialTheme.colorScheme.onSurfaceVariant
+                    colores.sobreContenedor.copy(alpha = 0.7f)
                 }
             )
             if (permiteLecturaEnVoz(actividad.cursoRecomendado, actividad.lecturaEnVoz)) {
                 Text(text = "Con lectura en voz alta", style = MaterialTheme.typography.labelMedium)
             }
             TextButton(onClick = onPreguntas) {
-                Text("Ver preguntas")
+                Text("Ver preguntas", color = colores.principal)
             }
         }
     }

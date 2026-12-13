@@ -15,7 +15,9 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -43,6 +45,8 @@ import cl.duoc.mpazneb.ui.components.FilaFiltro
 import cl.duoc.mpazneb.util.etiquetaCurso
 import cl.duoc.mpazneb.util.etiquetaDificultad
 import cl.duoc.mpazneb.util.etiquetaModulo
+import cl.duoc.mpazneb.ui.components.ChipModulo
+import cl.duoc.mpazneb.ui.theme.coloresDe
 import cl.duoc.mpazneb.viewmodel.AsistenteViewModel
 
 @Composable
@@ -183,15 +187,20 @@ fun AsistenteScreen(
 
 @Composable
 private fun TarjetaAsignable(actividad: Actividad, onAsignar: () -> Unit) {
-    Card(modifier = Modifier.fillMaxWidth()) {
+    // Mismo color por módulo que en el catálogo
+    val colores = coloresDe(actividad.modulo)
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = colores.contenedor, contentColor = colores.sobreContenedor)
+    ) {
         Column(
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
+            ChipModulo(actividad.modulo)
             Text(text = actividad.nombre, style = MaterialTheme.typography.titleMedium)
             Text(
-                text = "${etiquetaModulo(actividad.modulo)} · " +
-                        "${etiquetaCurso(actividad.cursoRecomendado)} · " +
+                text = "${etiquetaCurso(actividad.cursoRecomendado)} · " +
                         etiquetaDificultad(actividad.dificultad),
                 style = MaterialTheme.typography.bodyMedium
             )
@@ -199,6 +208,10 @@ private fun TarjetaAsignable(actividad: Actividad, onAsignar: () -> Unit) {
             Spacer(Modifier.height(8.dp))
             Button(
                 onClick = onAsignar,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = colores.principal,
+                    contentColor = colores.sobrePrincipal
+                ),
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(48.dp)

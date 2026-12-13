@@ -30,7 +30,7 @@ Proyecto académico (MVP) de la asignatura **DSY1105 – Desarrollo de Aplicacio
 | Login, registro, recuperación de contraseña y modificación de perfil | Pantallas `Login`, `Registro`, `RecuperarClave` y `MiPerfil`, con nuevos endpoints en `ms-usuarios` |
 | Persistencia local y externa diferenciadas | **Room** (colección de Pokémon del estudiante, en el teléfono) + **microservicios con MySQL** (todo lo pedagógico) |
 | POO: herencia y polimorfismo | `BaseViewModel` (clase abstracta) y `Perfil` (sealed class con propiedades sobrescritas por cada rol) |
-| Personalización visual | Paleta de colores propia, logo e ícono de la app (vectores propios) |
+| Personalización visual | Paleta propia, logo e ícono; tema claro / oscuro / sistema (guardado con DataStore); color por módulo (rojo Lectura, azul Matemática) y por rol (morado Administrador, turquesa Docente, naranjo Asistente, verde Estudiante) |
 | Excepciones con mensajes en la UI | `try-catch` en todos los ViewModels; mensajes del microservicio (401, 403, 404, 409) o de "sin conexión" |
 | Pruebas ≥ 80 % de la lógica | 177 pruebas unitarias (JUnit 4 + MockK) y 4 de UI (Compose) |
 | APK firmado | `apk/MPAZ-NEB-v2.0.apk`, firmado con `keystore/equipo8-mpazneb.jks` |
@@ -67,7 +67,7 @@ MPAZ NEB centraliza las actividades en dos módulos (Lectura y Matemática), per
 ### Docente (administración pedagógica / UTP)
 - Ingreso con alias y contraseña (validados por el microservicio de usuarios).
 - Catálogo de actividades con filtros por módulo, curso, dificultad y estado.
-- Crear y editar actividades (nombre, módulo, curso, contenido, objetivo pedagógico, dificultad, instrucciones, texto de lectura, intentos permitidos y estado).
+- Crear y editar actividades con un **asistente de 3 pasos** (indicador de progreso arriba): **1 · Datos** (nombre, módulo, curso, contenido, objetivo pedagógico, dificultad, instrucciones, texto de lectura e intentos) → **2 · Preguntas** → **3 · Revisar y publicar** (resumen, verificación de que tenga preguntas, y publicar o guardar como borrador).
 - Crear, editar y eliminar (con confirmación) las preguntas de cada actividad, con tres alternativas, respuesta correcta y retroalimentación.
 - Activar la lectura en voz alta para actividades de 3.º básico.
 
@@ -125,10 +125,10 @@ Los crea el microservicio `ms-usuarios` al iniciar (solo los que falten). La **p
 
 | | Local (Room) | Externo (microservicios + MySQL) |
 |---|---|---|
-| Qué guarda | Colección de Pokémon ganados por el estudiante | Usuarios, actividades, preguntas, asignaciones, respuestas y resultados |
-| Dónde | Base `mpaz_local.db` dentro del teléfono | Bases `mpaz_usuarios`, `mpaz_actividades`, `mpaz_asignaciones` |
-| Por qué | Es un dato **personal y cosmético** del dispositivo: no lo necesita la docente ni la asistente, y funciona sin conexión | Son datos **compartidos** entre roles y dispositivos: la docente crea, la asistente asigna y revisa, el estudiante responde |
-| Código | `data/local` (Entity, DAO, Database) → `ColeccionRepository` → `ColeccionViewModel` | `data/remote` (Retrofit) → repositorios → ViewModels |
+| Qué guarda | **Room:** colección de Pokémon ganados por el estudiante · **DataStore:** tema elegido (sistema, claro u oscuro) | Usuarios, actividades, preguntas, asignaciones, respuestas y resultados |
+| Dónde | Base `mpaz_local.db` y archivo de preferencias `preferencias` dentro del teléfono | Bases `mpaz_usuarios`, `mpaz_actividades`, `mpaz_asignaciones` |
+| Por qué | Son datos **personales del dispositivo**: no los necesita la docente ni la asistente, y funcionan sin conexión. Room para datos con estructura (tabla con varias filas); DataStore para un valor simple clave-valor | Son datos **compartidos** entre roles y dispositivos: la docente crea, la asistente asigna y revisa, el estudiante responde |
+| Código | `data/local` (Entity, DAO, Database, DataStore) → `ColeccionRepository` / `PreferenciasRepository` → `ColeccionViewModel` / `TemaViewModel` | `data/remote` (Retrofit) → repositorios → ViewModels |
 
 - La app **nunca accede a la base de datos**: solo consume endpoints REST.
 - Cada microservicio es **dueño de sus datos** y tiene su propia base de datos. Las referencias entre microservicios (por ejemplo, `actividadId` dentro de una asignación) se guardan solo como identificadores.
@@ -355,7 +355,9 @@ Cada campo muestra su error con **color, ícono de advertencia y mensaje**, y el
 | Animación | Dónde | Aporte |
 |---|---|---|
 | Transición entre pantallas (deslizamiento y fundido) | Toda la navegación | Indica si el usuario avanzó o retrocedió |
-| Logo con efecto de rebote (`spring`) | Inicio de sesión | Da identidad a la app al abrirla |
+| Logo con efecto de rebote (`spring`) | Pantalla de inicio | Da identidad a la app al abrirla |
+| Tarjetas que se encogen al tocarlas | Pantalla de inicio (Personal / Estudiante) | Confirma visualmente el toque |
+| Indicador de pasos (color y barra animados) | Asistente de actividades | Muestra en qué paso va la docente |
 | `animateColorAsState` en tarjetas de usuario | Gestión de usuarios | El color cambia suavemente al aprobar o desactivar |
 | `animateContentSize` | Mi colección | Las tarjetas se ajustan con suavidad |
 | `AnimatedVisibility` | Errores del login, campos condicionales de formularios, retroalimentación | Los elementos aparecen y desaparecen con suavidad |

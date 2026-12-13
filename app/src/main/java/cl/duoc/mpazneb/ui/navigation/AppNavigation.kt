@@ -20,12 +20,14 @@ import cl.duoc.mpazneb.ui.screens.DetalleAsignacionScreen
 import cl.duoc.mpazneb.ui.screens.FormularioActividadScreen
 import cl.duoc.mpazneb.ui.screens.FormularioPreguntaScreen
 import cl.duoc.mpazneb.ui.screens.GestionUsuariosScreen
+import cl.duoc.mpazneb.ui.screens.InicioScreen
 import cl.duoc.mpazneb.ui.screens.IngresoEstudianteScreen
 import cl.duoc.mpazneb.ui.screens.LoginScreen
 import cl.duoc.mpazneb.ui.screens.MiPerfilScreen
 import cl.duoc.mpazneb.ui.screens.PreguntasActividadScreen
 import cl.duoc.mpazneb.ui.screens.RecuperarClaveScreen
 import cl.duoc.mpazneb.ui.screens.RegistroScreen
+import cl.duoc.mpazneb.ui.screens.RevisarActividadScreen
 import cl.duoc.mpazneb.ui.screens.ResultadosScreen
 import cl.duoc.mpazneb.ui.screens.SesionEstudianteScreen
 import cl.duoc.mpazneb.viewmodel.SesionViewModel
@@ -40,14 +42,14 @@ fun AppNavigation() {
 
     val cerrarSesion = {
         sesionViewModel.cerrarSesion()
-        navController.navigate(Ruta.Login.ruta) {
+        navController.navigate(Ruta.Inicio.ruta) {
             popUpTo(navController.graph.id) { inclusive = true }
         }
     }
 
     NavHost(
         navController = navController,
-        startDestination = Ruta.Login.ruta,
+        startDestination = Ruta.Inicio.ruta,
         enterTransition = {
             slideIntoContainer(
                 towards = AnimatedContentTransitionScope.SlideDirection.Start,
@@ -80,15 +82,23 @@ fun AppNavigation() {
 
         // Login --------------------------------------------------------------
 
+        // Bienvenida: elegir entre personal de la escuela o estudiante
+        composable(Ruta.Inicio.ruta) {
+            InicioScreen(
+                onPersonal = { navController.navigate(Ruta.Login.ruta) },
+                onEstudiante = { navController.navigate(Ruta.IngresoEstudiante.ruta) }
+            )
+        }
+
         composable(Ruta.Login.ruta) {
             LoginScreen(
                 onLoginExitoso = { usuario ->
                     sesionViewModel.iniciarSesion(usuario)
                     navController.navigate(rutaInicioDe(usuario.perfil)) {
-                        popUpTo(Ruta.Login.ruta) { inclusive = true }
+                        popUpTo(Ruta.Inicio.ruta) { inclusive = true }
                     }
                 },
-                onIngresoEstudiante = { navController.navigate(Ruta.IngresoEstudiante.ruta) },
+                onVolver = { navController.popBackStack() },
                 onRegistro = { navController.navigate(Ruta.Registro.ruta) },
                 onRecuperarClave = { navController.navigate(Ruta.RecuperarClave.ruta) }
             )
@@ -143,8 +153,9 @@ fun AppNavigation() {
             FormularioActividadScreen(
                 actividadId = actividadId,
                 onVolver = { navController.popBackStack() },
-                onActividadCreada = { idNuevo ->
-                    navController.navigate(Ruta.PreguntasActividad.conId(idNuevo)) {
+                // Paso 1 -> Paso 2 (el formulario sale de la pila para no duplicarlo)
+                onSiguiente = { id ->
+                    navController.navigate(Ruta.PreguntasActividad.conId(id)) {
                         popUpTo(Ruta.FormularioActividad.ruta) { inclusive = true }
                     }
                 }
@@ -164,7 +175,29 @@ fun AppNavigation() {
                 onEditarPregunta = { preguntaId ->
                     navController.navigate(Ruta.FormularioPregunta.con(actividadId, preguntaId))
                 },
-                onVolver = { navController.popBackStack() }
+                onVolver = { navController.popBackStack() },
+                // Paso 2 -> Paso 1
+                onAnterior = {
+                    navController.navigate(Ruta.FormularioActividad.conId(actividadId)) {
+                        popUpTo(Ruta.PreguntasActividad.ruta) { inclusive = true }
+                    }
+                },
+                // Paso 2 -> Paso 3
+                onSiguiente = { navController.navigate(Ruta.RevisarActividad.conId(actividadId)) }
+            )
+        }
+
+        // Paso 3 del asistente: revisar y publicar
+        composable(
+            route = Ruta.RevisarActividad.ruta,
+            arguments = listOf(navArgument("actividadId") { type = NavType.LongType })
+        ) { entrada ->
+            val actividadId = entrada.arguments?.getLong("actividadId") ?: 0L
+            RevisarActividadScreen(
+                actividadId = actividadId,
+                onAnterior = { navController.popBackStack() },
+                onSalir = { navController.popBackStack(Ruta.InicioDocente.ruta, inclusive = false) },
+                onTerminar = { navController.popBackStack(Ruta.InicioDocente.ruta, inclusive = false) }
             )
         }
 
@@ -221,7 +254,7 @@ fun AppNavigation() {
                 onIngresoExitoso = { estudiante, asignacionId ->
                     sesionViewModel.iniciarSesion(estudiante)
                     navController.navigate(Ruta.SesionEstudiante.conId(asignacionId)) {
-                        popUpTo(Ruta.Login.ruta) { inclusive = true }
+                        popUpTo(Ruta.Inicio.ruta) { inclusive = true }
                     }
                 },
                 onVolver = { navController.popBackStack() }

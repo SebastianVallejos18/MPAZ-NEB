@@ -92,6 +92,9 @@ dependencies {
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
 
+    // DataStore: preferencia del tema (claro / oscuro / sistema)
+    implementation(libs.androidx.datastore.preferences)
+
     // Pruebas unitarias: JUnit 4 + corrutinas de prueba (como el repo my-pokemon del profe) + MockK (Guía 15)
     testImplementation(libs.junit)
     testImplementation(libs.mockk)

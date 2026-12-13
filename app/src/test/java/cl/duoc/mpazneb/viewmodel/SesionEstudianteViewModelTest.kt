@@ -10,6 +10,7 @@ import cl.duoc.mpazneb.data.repository.ColeccionRepository
 import cl.duoc.mpazneb.data.repository.PokemonRepository
 import cl.duoc.mpazneb.model.Asignacion
 import cl.duoc.mpazneb.model.EstadoAsignacion
+import cl.duoc.mpazneb.model.Modulo
 import cl.duoc.mpazneb.model.Respuesta
 import cl.duoc.mpazneb.pikachu
 import cl.duoc.mpazneb.preguntaDePrueba
@@ -140,6 +141,7 @@ class SesionEstudianteViewModelTest {
         advanceUntilIdle()
 
         assertTrue(viewModel.uiState.value.premioGuardado)
+        assertEquals(Modulo.Matematica, viewModel.uiState.value.modulo)
         coVerify { coleccionRepo.guardar(3, pikachu, "Sumas hasta 20") }
     }
 

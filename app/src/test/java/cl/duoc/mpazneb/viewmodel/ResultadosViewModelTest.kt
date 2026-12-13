@@ -14,6 +14,7 @@ import io.mockk.coVerify
 import io.mockk.mockk
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
+import cl.duoc.mpazneb.model.Modulo
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -44,6 +45,7 @@ class ResultadosViewModelTest {
         assertEquals("estudiante1", resumenes.first().estudiante)
         assertEquals("Sumas hasta 20", resumenes.first().actividad)
         assertEquals(2, resumenes.first().totalPreguntas)
+        assertEquals(Modulo.Matematica, resumenes.first().modulo)
         // La misma actividad y el mismo estudiante se piden una sola vez
         coVerify(exactly = 1) { actividadRepo.buscarPorId(10) }
         coVerify(exactly = 1) { usuarioRepo.buscarPorId(3) }
@@ -62,6 +64,7 @@ class ResultadosViewModelTest {
         assertEquals("Actividad", resumen.actividad)
         assertEquals("Estudiante", resumen.estudiante)
         assertEquals(0, resumen.totalPreguntas)
+        assertEquals(null, resumen.modulo)
     }
 
     @Test
